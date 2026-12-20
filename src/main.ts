@@ -214,6 +214,7 @@ function startGame(p: Preset = preset): void {
   applyControls();
   state = 'playing';
   input.enabled = true;
+  input.lockPointer(canvas);
   hud.showRun();
 }
 
@@ -225,6 +226,7 @@ function startFreeFlight(): void {
   applyControls();
   state = 'playing';
   input.enabled = true;
+  input.lockPointer(canvas);
   hud.showFreeFlight();
 }
 
@@ -240,10 +242,12 @@ function startSky(): void {
   applyControls();
   state = 'playing';
   input.enabled = true;
+  input.lockPointer(canvas);
   hud.showFreeFlight();
 }
 
 function toMenu(): void {
+  input.unlockPointer();
   usePreset('classic'); // the title screen and a tap-to-start run are Classic
   setMode('tunnel');
   resetWorld();
@@ -257,6 +261,11 @@ hud.onFast = () => startGame('fast');
 hud.onFree = startFreeFlight;
 hud.onSky = startSky;
 hud.onExit = toMenu;
+// Pressing Escape under pointer lock releases the lock (the browser keeps that key), so treat losing
+// the lock during a run as "back to the menu", the same as Escape.
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && state !== 'title') toMenu();
+});
 input.onEscape = () => {
   if (state !== 'title') toMenu();
 };

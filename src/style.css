@@ -228,6 +228,8 @@ html, body {
 #modes button:active, #exit:active, #quality:active, #aids:active, #aids[aria-expanded="true"] { background: rgba(95, 243, 255, 0.2); }
 #modes button:focus-visible, #exit:focus-visible, #quality:focus-visible, #aids:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* Desktop runs: no cursor over the game (pointer lock hides it too, where the browser allows it). */
+body.cursor-hidden #game { cursor: none; }
 /* The overlay fades out instead of disappearing, so its buttons must stop taking taps while hidden. */
 #overlay:not(.visible) #modes button { pointer-events: none; }
 

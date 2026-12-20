@@ -171,7 +171,7 @@ export class Hud {
   showTitle(): void {
     this.title.textContent = 'WALL GLIDER';
     if (SteerInput.isDesktop()) {
-      this.sub.textContent = 'Arrow keys or WASD (or drag) to steer. Shift to boost. Esc for the menu.';
+      this.sub.textContent = 'Slide on the trackpad (or arrow keys / WASD) to steer. Shift to boost. Esc for the menu.';
       this.cta.textContent = 'Press Space to start';
     } else {
       this.sub.textContent = 'Drag to steer. Fly through the gaps. Double-tap to boost.';

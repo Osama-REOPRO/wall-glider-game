@@ -73,6 +73,8 @@ export const CONFIG = {
     cameraRollFollow: 1,
     /** Keyboard (desktop): holding a steering key turns at this many radians per second. */
     keyboard: { steerRate: 0.33 }, // 30% of the original 1.1
+    /** Mouse / trackpad steering relative to touch dragging (pointer movement is often smaller). */
+    mouseScale: 1,
   },
   /** Flight aids: cues that make depth readable from the chase camera. Each can be toggled in the Aids panel. */
   aids: {

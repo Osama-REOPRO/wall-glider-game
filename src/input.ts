@@ -70,6 +70,17 @@ export class SteerInput {
       e.preventDefault();
     });
     target.addEventListener('pointermove', (e) => {
+      // Mouse / trackpad: steer from movement alone, no click needed (like sliding a finger).
+      // Under pointer lock clientX/Y stop changing, so movementX/Y is the only signal.
+      if (e.pointerType === 'mouse') {
+        if (e.pointerId === this.activeId) this.travel += Math.hypot(e.movementX, e.movementY);
+        if (!this.enabled) return;
+        // Browsers can report one bogus jump right after the pointer locks; skip that moment and any outliers.
+        if (performance.now() - this.lockedAt < 120 || Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;
+        const scale = (CONFIG.ship.steerSensitivity * this.steerScale * CONFIG.controls.mouseScale) / Math.min(window.innerWidth, window.innerHeight);
+        this.apply(e.movementX * scale, -e.movementY * scale);
+        return;
+      }
       if (e.pointerId !== this.activeId) return;
       const dx = e.clientX - this.lastX;
       const dy = e.clientY - this.lastY;
@@ -110,6 +121,31 @@ export class SteerInput {
     // Don't leave a key "stuck" down if the window loses focus mid-press.
     window.addEventListener('blur', () => this.held.clear());
   }
+
+  /**
+   * Desktop: capture the pointer for a run, so the cursor disappears and the trackpad steers without
+   * clicking or hitting the screen edge. Must be called from a click or key press (a browser rule).
+   * If the browser refuses (e.g. inside some embedded frames), the cursor is still hidden over the game.
+   */
+  lockPointer(target: HTMLElement): void {
+    if (!SteerInput.isDesktop()) return;
+    document.body.classList.add('cursor-hidden');
+    this.lockedAt = performance.now();
+    if (document.pointerLockElement === target) return;
+    try {
+      const r = target.requestPointerLock?.() as unknown as Promise<void> | undefined;
+      r?.catch?.(() => {});
+    } catch {
+      /* not allowed here: hover-steering with a hidden cursor still works */
+    }
+  }
+
+  unlockPointer(): void {
+    document.body.classList.remove('cursor-hidden');
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+
+  private lockedAt = -1e9;
 
   /** Fires on Escape (back to the menu). */
   onEscape: (() => void) | null = null;

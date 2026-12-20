@@ -27,7 +27,7 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve dist/
 ```
 
-On a desktop browser: hold the arrow keys or WASD to steer (or drag with the mouse), Space to start or retry, Shift to boost, Escape for the menu.
+On a desktop browser: slide on the trackpad to steer, no click needed (the cursor hides during a run), or hold the arrow keys / WASD, Space to start or retry, Shift to boost, Escape for the menu.
 
 ## Deploy (phone testing by URL)
 
